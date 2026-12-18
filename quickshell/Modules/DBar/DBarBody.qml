@@ -108,6 +108,73 @@ Item {
             islandHost?.islandController.requestCollapse();
     }
 
+    property real islandVolumeScrollAccumulator: 0
+    property real islandBrightnessScrollAccumulator: 0
+
+    function islandSideAt(along) {
+        if (!islandHost)
+            return "";
+        const islandStart = isVertical ? islandHost.currentVisualY : islandHost.currentVisualX;
+        const islandEnd = islandStart + (isVertical ? islandHost.currentVisualHeight : islandHost.currentVisualWidth);
+        if (along < islandStart)
+            return "brightness";
+        if (along >= islandEnd)
+            return "volume";
+        return "";
+    }
+
+    function handleIslandStripWheel(wheel) {
+        if (!isIsland || !islandHost)
+            return false;
+        const deltaX = wheel.angleDelta.x;
+        const deltaY = wheel.angleDelta.y;
+        if (deltaY === 0 || Math.abs(deltaX) > Math.abs(deltaY))
+            return false;
+
+        const along = isVertical ? scrollArea.y + wheel.y : scrollArea.x + wheel.x;
+        const side = islandSideAt(along);
+        if (!side)
+            return false;
+
+        applyIslandWheelStep(side, deltaY);
+        return true;
+    }
+
+    function applyIslandWheelStep(action, deltaY) {
+        const isMouseWheel = Math.abs(deltaY) >= 120 && (Math.abs(deltaY) % 120) === 0;
+        if (isMouseWheel) {
+            applyIslandWheelAction(action, deltaY > 0 ? 1 : -1, action === "volume" ? Math.max(1, AudioService.wheelVolumeStep) : Math.max(1, barConfig?.scrollBrightnessStep ?? 5));
+            return;
+        }
+
+        const isVolume = action === "volume";
+        const accumulated = (isVolume ? islandVolumeScrollAccumulator : islandBrightnessScrollAccumulator) + deltaY;
+        if (Math.abs(accumulated) < 100) {
+            if (isVolume)
+                islandVolumeScrollAccumulator = accumulated;
+            else
+                islandBrightnessScrollAccumulator = accumulated;
+            return;
+        }
+        if (isVolume)
+            islandVolumeScrollAccumulator = 0;
+        else
+            islandBrightnessScrollAccumulator = 0;
+        applyIslandWheelAction(action, accumulated > 0 ? 1 : -1, 1);
+    }
+
+    function applyIslandWheelAction(action, direction, step) {
+        if (action === "volume") {
+            if (!AudioService.sink?.audio)
+                return;
+            AudioService.adjustDefaultSinkVolume(step, direction);
+            AudioService.playVolumeChangeSoundIfEnabled();
+            return;
+        }
+
+        BrightnessService.adjustScreenBrightness(screen ?? screenName, step, direction);
+    }
+
     function processScrollWheel(wheel) {
         scrollArea.processWheel(wheel);
     }
@@ -1472,7 +1539,47 @@ Item {
                     onWheel: wheel => {
                         if (barWindow.isIsland && !(barWindow.islandHost?.scrollEmptyStrip ?? true) && !barWindow.pointInIslandSatellite(scrollArea, wheel.x, wheel.y))
                             return;
+                        if (barWindow.handleIslandStripWheel(wheel))
+                            return;
                         processWheel(wheel);
+                    }
+                }
+
+                MouseArea {
+                    id: leadingAreaClick
+
+                    readonly property real islandStart: barWindow.isVertical ? (barWindow.islandHost?.currentVisualY ?? 0) : (barWindow.islandHost?.currentVisualX ?? 0)
+
+                    x: barWindow.isVertical ? barUnitInset.x : 0
+                    y: barWindow.isVertical ? 0 : barUnitInset.y
+                    width: barWindow.isVertical ? barUnitInset.width : Math.max(0, islandStart)
+                    height: barWindow.isVertical ? Math.max(0, islandStart) : barUnitInset.height
+                    z: -0.5
+                    acceptedButtons: Qt.RightButton
+                    propagateComposedEvents: true
+                    enabled: barWindow.isIsland && !!barWindow.islandHost && !barWindow.islandHost.inputSuspended && !barWindow.islandHost.satelliteSurfacesOpen
+                    onClicked: Quickshell.execDetached(["dms", "ipc", "call", "osk", "movie"])
+                    onWheel: wheel => {
+                        wheel.accepted = false;
+                    }
+                }
+
+                MouseArea {
+                    id: trailingAreaClick
+
+                    readonly property real islandEnd: (barWindow.isVertical ? (barWindow.islandHost?.currentVisualY ?? 0) : (barWindow.islandHost?.currentVisualX ?? 0)) + (barWindow.isVertical ? (barWindow.islandHost?.currentVisualHeight ?? 0) : (barWindow.islandHost?.currentVisualWidth ?? 0))
+
+                    x: barWindow.isVertical ? barUnitInset.x : islandEnd
+                    y: barWindow.isVertical ? islandEnd : barUnitInset.y
+                    width: barWindow.isVertical ? barUnitInset.width : Math.max(0, topBarContainer.width - islandEnd)
+                    height: barWindow.isVertical ? Math.max(0, topBarContainer.height - islandEnd) : barUnitInset.height
+                    z: -0.5
+                    acceptedButtons: Qt.RightButton
+                    propagateComposedEvents: true
+                    enabled: barWindow.isIsland && !!barWindow.islandHost && !barWindow.islandHost.inputSuspended && !barWindow.islandHost.satelliteSurfacesOpen
+                    onClicked: MprisController.next()
+                    onWheel: wheel => {
+                        wheel.accepted = false;
                     }
                 }
 
