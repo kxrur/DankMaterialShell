@@ -337,6 +337,10 @@ Item {
 
     function handleClick(button) {
         SettingsData.recordBarInteraction(root.effectiveScreen, root.controller.barConfig?.id);
+        if (button === Qt.MiddleButton) {
+            Quickshell.execDetached(["dms", "ipc", "call", "osk", "toggle"]);
+            return;
+        }
         if (button === Qt.RightButton)
             root.controller.toggleMediaFace();
         else if (root.controller.hoverExpandBlocked)
@@ -475,7 +479,7 @@ Item {
 
         MouseArea {
             anchors.fill: parent
-            acceptedButtons: Qt.LeftButton | Qt.RightButton
+            acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
             onPressed: mouse => mouse.accepted = root.acceptsClick(mouse.button)
             enabled: !root.controller.expanded || !root.controller.activityOwnsBlankClicks
             onClicked: mouse => root.handleClick(mouse.button)
@@ -596,7 +600,7 @@ Item {
 
         MouseArea {
             anchors.fill: parent
-            acceptedButtons: Qt.LeftButton | Qt.RightButton
+            acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
             onPressed: mouse => mouse.accepted = root.acceptsClick(mouse.button)
             onClicked: mouse => root.handleClick(mouse.button)
             onWheel: wheel => {
