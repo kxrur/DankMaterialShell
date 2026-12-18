@@ -152,6 +152,7 @@ BasePill {
         showSpecial: root.opt("showSpecialWorkspaces")
         showEmpty: root.opt("showEmptyWorkspaces")
         reverseScrolling: root.opt("reverseScrolling")
+        scrollColumns: root.opt("workspaceSwitcherScrollColumns")
     }
 
     readonly property bool useExtWorkspace: workspaces.useExtWorkspace

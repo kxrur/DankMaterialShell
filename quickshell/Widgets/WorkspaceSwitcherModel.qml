@@ -21,6 +21,7 @@ QtObject {
     property bool showSpecial: false
     property bool showEmpty: false
     property bool reverseScrolling: false
+    property bool scrollColumns: false
 
     readonly property bool useExtWorkspace: {
         if (Quickshell.env("DMS_FORCE_EXTWS") === "1")
@@ -224,6 +225,17 @@ QtObject {
         onTriggered: root._scrollInProgress = false
     }
 
+    function performScrollAction(direction) {
+        if (scrollColumns && CompositorService.isNiri) {
+            if (direction > 0)
+                NiriService.focusColumnRight(effectiveScreenName);
+            else
+                NiriService.focusColumnLeft(effectiveScreenName);
+            return;
+        }
+        step(direction);
+    }
+
     function handleWheel(wheel) {
         if (_scrollInProgress)
             return;
@@ -237,7 +249,7 @@ QtObject {
             _touchpadAccumulator += delta;
             if (Math.abs(_touchpadAccumulator) < 500)
                 return;
-            step(_touchpadAccumulator * reverse < 0 ? 1 : -1);
+            performScrollAction(_touchpadAccumulator * reverse < 0 ? 1 : -1);
             _scrollInProgress = true;
             _scrollCooldown.restart();
             _touchpadAccumulator = 0;
@@ -247,7 +259,7 @@ QtObject {
         _mouseAccumulator += delta;
         if (Math.abs(_mouseAccumulator) < 120)
             return;
-        step(_mouseAccumulator * reverse < 0 ? 1 : -1);
+        performScrollAction(_mouseAccumulator * reverse < 0 ? 1 : -1);
         _scrollInProgress = true;
         _scrollCooldown.restart();
         _mouseAccumulator = 0;

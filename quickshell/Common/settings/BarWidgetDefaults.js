@@ -133,6 +133,7 @@ var DEFAULTS = {
         showEmptyWorkspaces: false,
         scrollEnabled: true,
         reverseScrolling: false,
+        workspaceSwitcherScrollColumns: false,
         dwlShowAllTags: false,
         workspaceActiveAppHighlightEnabled: false,
         workspaceUnfocusedAppsFullOpacity: false,
