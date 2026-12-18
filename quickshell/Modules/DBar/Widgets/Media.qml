@@ -519,10 +519,25 @@ BasePill {
                         MouseArea {
                             anchors.fill: parent
                             enabled: root.playerAvailable
+                            acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.BackButton | Qt.ForwardButton
                             cursorShape: Qt.PointingHandCursor
                             onPressed: mouse => {
-                                root.triggerRipple(this, mouse.x, mouse.y);
-                                root.clicked();
+                                if (mouse.button === Qt.LeftButton) {
+                                    root.triggerRipple(this, mouse.x, mouse.y);
+                                    root.clicked();
+                                }
+                            }
+                            onClicked: mouse => {
+                                if (mouse.button === Qt.MiddleButton) {
+                                    if (MprisController.activePlayer?.canTogglePlaying) {
+                                        SessionData.suppressOSDTemporarily();
+                                        MprisController.activePlayer.togglePlaying();
+                                    }
+                                } else if (mouse.button === Qt.BackButton) {
+                                    MprisController.previousOrRewind();
+                                } else if (mouse.button === Qt.ForwardButton) {
+                                    MprisController.next();
+                                }
                             }
                         }
                     }

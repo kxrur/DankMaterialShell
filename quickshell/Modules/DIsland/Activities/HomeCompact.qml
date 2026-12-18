@@ -441,7 +441,7 @@ Item {
 
         enabled: !group.isClock
         controller: root.controller
-        acceptedButtons: group.isTray ? Qt.NoButton : (Qt.LeftButton | Qt.MiddleButton)
+        acceptedButtons: group.isTray ? Qt.NoButton : (group.isMedia ? (Qt.LeftButton | Qt.MiddleButton | Qt.BackButton | Qt.ForwardButton) : (Qt.LeftButton | Qt.MiddleButton))
 
         function connectivityTypeAt(event) {
             const clickPos = group.vertical ? event.y : event.x;
@@ -450,6 +450,16 @@ Item {
         }
 
         onClicked: event => {
+            if (group.isMedia && root.controller.mediaAvailable) {
+                if (event.button === Qt.BackButton) {
+                    MprisController.previousOrRewind();
+                    return;
+                }
+                if (event.button === Qt.ForwardButton) {
+                    MprisController.next();
+                    return;
+                }
+            }
             if (event.button === Qt.MiddleButton) {
                 if (group.usesConnectivity)
                     root.toggleConnectivity(connectivityTypeAt(event));

@@ -196,6 +196,29 @@ Item {
         onTriggered: root.titleFlashing = false
     }
 
+    MouseArea {
+        anchors {
+            left: parent.left
+            top: parent.top
+            bottom: parent.bottom
+            right: root.clockVisible && !root.isVertical ? rightActivity.left : parent.right
+        }
+        acceptedButtons: Qt.MiddleButton | Qt.BackButton | Qt.ForwardButton
+        enabled: root.mediaModel.available
+        onClicked: mouse => {
+            if (mouse.button === Qt.MiddleButton) {
+                if (MprisController.activePlayer?.canTogglePlaying) {
+                    SessionData.suppressOSDTemporarily();
+                    MprisController.activePlayer.togglePlaying();
+                }
+            } else if (mouse.button === Qt.BackButton) {
+                MprisController.previousOrRewind();
+            } else if (mouse.button === Qt.ForwardButton) {
+                MprisController.next();
+            }
+        }
+    }
+
     MediaArtwork {
         id: artwork
 
