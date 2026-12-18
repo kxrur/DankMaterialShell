@@ -7,6 +7,7 @@ import qs.Modals
 import qs.Modules
 import qs.Modules.Dock
 import qs.Modules.Lock
+import qs.Modules.Osk
 import qs.Widgets
 import qs.Modules.Notifications.Popup
 import qs.Modules.OSD
@@ -91,6 +92,8 @@ Item {
     Lock {
         id: lock
     }
+
+    Osk {}
 
     Variants {
         model: ShellLayout.realScreens
