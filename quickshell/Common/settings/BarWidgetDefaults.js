@@ -192,6 +192,8 @@ var DEFAULTS = {
     focusedWindow: {
         focusedWindowShowAppName: true,
         focusedWindowShowWindowTitle: true,
+        focusedWindowShowTooltip: true,
+        focusedWindowTooltipShowTitle: true,
         focusedWindowShowIcon: true,
         focusedWindowSize: 1
     },

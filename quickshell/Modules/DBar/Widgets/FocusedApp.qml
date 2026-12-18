@@ -15,6 +15,8 @@ BasePill {
     property var widgetData: null
     property bool showAppName: SettingsData.widgetOption("focusedWindow", widgetData, "focusedWindowShowAppName")
     property bool showWindowTitle: SettingsData.widgetOption("focusedWindow", widgetData, "focusedWindowShowWindowTitle")
+    property bool showTooltip: SettingsData.widgetOption("focusedWindow", widgetData, "focusedWindowShowTooltip")
+    property bool tooltipShowTitle: SettingsData.widgetOption("focusedWindow", widgetData, "focusedWindowTooltipShowTitle")
     property bool showIcon: SettingsData.widgetOption("focusedWindow", widgetData, "focusedWindowShowIcon")
     readonly property real textSize: Theme.barTextSize(barThickness, barConfig?.fontScale, barConfig?.maximizeWidgetText)
     readonly property int sizeIndex: Math.max(0, Math.min(3, SettingsData.widgetOption("focusedWindow", widgetData, "focusedWindowSize") ?? 1))
@@ -334,11 +336,11 @@ BasePill {
         pill: root
         anchorItem: mouseArea
         text: {
-            if (!root.isVerticalOrientation || !root.activeWindow?.appId)
+            if (!root.isVerticalOrientation || !root.showTooltip || !root.activeWindow?.appId)
                 return "";
             const appName = Paths.getAppName(root.activeWindow.appId, root.activeDesktopEntry);
             const title = root.activeWindow.title || "";
-            return appName + (title ? " • " + title : "");
+            return root.tooltipShowTitle ? (appName + (title ? " • " + title : "")) : appName;
         }
     }
 
