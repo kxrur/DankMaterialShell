@@ -1574,10 +1574,18 @@ Item {
                     width: barWindow.isVertical ? barUnitInset.width : Math.max(0, topBarContainer.width - islandEnd)
                     height: barWindow.isVertical ? Math.max(0, topBarContainer.height - islandEnd) : barUnitInset.height
                     z: -0.5
-                    acceptedButtons: Qt.RightButton
+                    acceptedButtons: Qt.RightButton | Qt.MiddleButton | Qt.BackButton | Qt.ForwardButton
                     propagateComposedEvents: true
                     enabled: barWindow.isIsland && !!barWindow.islandHost && !barWindow.islandHost.inputSuspended && !barWindow.islandHost.satelliteSurfacesOpen
-                    onClicked: MprisController.next()
+                    onClicked: mouse => {
+                        if (mouse.button === Qt.MiddleButton) {
+                            MprisController.playPause();
+                        } else if (mouse.button === Qt.BackButton) {
+                            MprisController.previous();
+                        } else {
+                            MprisController.next();
+                        }
+                    }
                     onWheel: wheel => {
                         wheel.accepted = false;
                     }

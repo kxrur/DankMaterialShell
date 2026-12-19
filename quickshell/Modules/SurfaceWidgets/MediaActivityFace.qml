@@ -212,7 +212,7 @@ Item {
                     MprisController.activePlayer.togglePlaying();
                 }
             } else if (mouse.button === Qt.BackButton) {
-                MprisController.previousOrRewind();
+                MprisController.previous();
             } else if (mouse.button === Qt.ForwardButton) {
                 MprisController.next();
             }

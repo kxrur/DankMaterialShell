@@ -452,7 +452,7 @@ Item {
         onClicked: event => {
             if (group.isMedia && root.controller.mediaAvailable) {
                 if (event.button === Qt.BackButton) {
-                    MprisController.previousOrRewind();
+                    MprisController.previous();
                     return;
                 }
                 if (event.button === Qt.ForwardButton) {

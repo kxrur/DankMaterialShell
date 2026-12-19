@@ -662,7 +662,7 @@ Item {
         }
 
         function previous(): void {
-            MprisController.previousOrRewind();
+            MprisController.previous();
         }
 
         function next(): void {
