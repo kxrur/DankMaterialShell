@@ -242,14 +242,14 @@ FocusScope {
             return;
         case Qt.Key_N:
             if (hasCtrl) {
-                controller.searchMode === "dmenu" ? controller.selectNext() : controller.selectNextSection();
+                (event.modifiers & Qt.ShiftModifier) && controller.searchMode !== "dmenu" ? controller.selectNextSection() : controller.selectNext();
                 return;
             }
             event.accepted = false;
             return;
         case Qt.Key_P:
             if (hasCtrl) {
-                controller.searchMode === "dmenu" ? controller.selectPrevious() : controller.selectPreviousSection();
+                (event.modifiers & Qt.ShiftModifier) && controller.searchMode !== "dmenu" ? controller.selectPreviousSection() : controller.selectPrevious();
                 return;
             }
             event.accepted = false;

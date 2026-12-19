@@ -260,12 +260,10 @@ FocusScope {
         case Qt.Key_P:
             if (!hasCtrl)
                 break;
-            if (root.controller.searchMode === "dmenu")
-                event.key === Qt.Key_N ? root.controller.selectNext() : root.controller.selectPrevious();
-            else if (event.key === Qt.Key_N)
-                root.controller.selectNextSection();
+            if ((event.modifiers & Qt.ShiftModifier) && root.controller.searchMode !== "dmenu")
+                event.key === Qt.Key_N ? root.controller.selectNextSection() : root.controller.selectPreviousSection();
             else
-                root.controller.selectPreviousSection();
+                event.key === Qt.Key_N ? root.controller.selectNext() : root.controller.selectPrevious();
             event.accepted = true;
             return;
         case Qt.Key_Tab:
