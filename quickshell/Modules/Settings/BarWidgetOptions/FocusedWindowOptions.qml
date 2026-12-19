@@ -48,5 +48,12 @@ Column {
                     root.page.set("focusedWindowSize", index);
             }
         }
+
+        SettingsToggleRow {
+            text: I18n.tr("Follow display focus", "focused window bar widget option")
+            description: I18n.tr("Shows the active window from whichever display has focus", "focused window follow display focus toggle description")
+            checked: root.page.value("focusedWindowFollowFocus")
+            onToggled: checked => root.page.set("focusedWindowFollowFocus", checked)
+        }
     }
 }

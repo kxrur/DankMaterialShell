@@ -18,6 +18,8 @@ BasePill {
     property bool showTooltip: SettingsData.widgetOption("focusedWindow", widgetData, "focusedWindowShowTooltip")
     property bool tooltipShowTitle: SettingsData.widgetOption("focusedWindow", widgetData, "focusedWindowTooltipShowTitle")
     property bool showIcon: SettingsData.widgetOption("focusedWindow", widgetData, "focusedWindowShowIcon")
+    readonly property bool followFocus: SettingsData.widgetOption("focusedWindow", widgetData, "focusedWindowFollowFocus")
+    onFollowFocusChanged: updateActiveWindow()
     readonly property real textSize: Theme.barTextSize(barThickness, barConfig?.fontScale, barConfig?.maximizeWidgetText)
     readonly property int sizeIndex: Math.max(0, Math.min(3, SettingsData.widgetOption("focusedWindow", widgetData, "focusedWindowSize") ?? 1))
     readonly property real maxWidth: textSize * 18 * (sizeIndex + 1)
@@ -37,7 +39,7 @@ BasePill {
     readonly property bool popoutVisible: focusedWindowPopoutLoader.item?.shouldBeVisible ?? false
 
     function updateActiveWindow() {
-        activeWindow = CompositorService.activeWindowForScreen(parentScreen ? parentScreen.name : null, activeWindow, popoutVisible);
+        activeWindow = CompositorService.activeWindowForScreen(followFocus ? null : (parentScreen ? parentScreen.name : null), activeWindow, popoutVisible);
     }
 
     Component.onCompleted: {
@@ -103,7 +105,7 @@ BasePill {
         CompositorService.windowStateRevision;
         if (!activeWindow || !(activeWindow.title || activeWindow.appId))
             return false;
-        return CompositorService.windowOnActiveWorkspace(screenName, activeWindow, popoutVisible);
+        return CompositorService.windowOnActiveWorkspace(followFocus ? "" : screenName, activeWindow, popoutVisible);
     }
     property bool editingBar: false
     readonly property bool editingPlaceholder: editingBar

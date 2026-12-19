@@ -197,7 +197,8 @@ var DEFAULTS = {
         focusedWindowShowTooltip: true,
         focusedWindowTooltipShowTitle: true,
         focusedWindowShowIcon: true,
-        focusedWindowSize: 1
+        focusedWindowSize: 1,
+        focusedWindowFollowFocus: false
     },
     runningApps: {
         runningAppsCompactMode: true,
