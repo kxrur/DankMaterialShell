@@ -196,6 +196,10 @@ Item {
         onTriggered: root.titleFlashing = false
     }
 
+    HoverHandler {
+        id: pillHover
+    }
+
     MouseArea {
         anchors {
             left: parent.left
@@ -291,8 +295,8 @@ Item {
                     color: Theme.surfaceText
                     font.pixelSize: Theme.fontSizeSmall * root.contentScale
                     font.weight: Theme.fontWeightMedium
-                    active: root.enabled && root.mediaModel.playing && root.titleShown
-                    holdStartMs: 1600
+                    active: root.enabled && root.titleShown && pillHover.hovered
+                    holdStartMs: 250
                     holdEndMs: 1200
                     pxPerMs: 1 / 62.5
                     overscroll: root.textGutter

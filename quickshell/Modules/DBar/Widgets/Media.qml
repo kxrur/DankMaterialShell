@@ -459,6 +459,10 @@ BasePill {
                     spacing: Theme.spacingXS
                     anchors.verticalCenter: parent.verticalCenter
 
+                    HoverHandler {
+                        id: mediaHover
+                    }
+
                     CoverArt {
                         anchors.verticalCenter: parent.verticalCenter
                     }
@@ -497,7 +501,8 @@ BasePill {
                             text: textContainer.displayText
                             color: root.contentColor
                             font.pixelSize: Theme.barTextSize(root.barThickness, root.barConfig?.fontScale, root.barConfig?.maximizeWidgetText)
-                            active: root.surfaceLive && root._isPlaying
+                            active: root.surfaceLive && mediaHover.hovered
+                            holdStartMs: 250
                             animateTextChange: true
                         }
 

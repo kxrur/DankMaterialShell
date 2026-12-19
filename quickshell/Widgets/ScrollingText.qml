@@ -26,12 +26,12 @@ Item {
     property real loopGap: Theme.spacingXL * 2
     property int horizontalAlignment: Text.AlignLeft
     readonly property alias contentWidth: label.contentWidth
-    readonly property alias implicitTextWidth: label.implicitWidth
+    readonly property real implicitTextWidth: Math.ceil(metrics.width)
     readonly property alias implicitTextHeight: label.implicitHeight
-    readonly property bool needsScrolling: label.implicitWidth > width && SettingsData.scrollTitleEnabled
+    readonly property bool needsScrolling: implicitTextWidth > width && SettingsData.scrollTitleEnabled
     readonly property bool rightToLeft: label.effectiveHorizontalAlignment === Text.AlignRight
     readonly property bool scrollActive: needsScrolling && visible && (Window.window?.visible ?? false) && active && !Theme.reduceMotion
-    readonly property real maxScrollOffset: loop ? label.implicitWidth + loopGap : Math.max(0, label.implicitWidth - width + overscroll)
+    readonly property real maxScrollOffset: loop ? implicitTextWidth + loopGap : Math.max(0, implicitTextWidth - width + overscroll)
 
     property real scrollOffset: 0
     property int scrollDirection: 1
@@ -94,7 +94,7 @@ Item {
 
     clip: true
     implicitHeight: label.implicitHeight
-    layer.enabled: fadeEdges && needsScrolling
+    layer.enabled: fadeEdges && root.scrollActive
     // Mask kept out of the source: a layer nested in it re-dirties the source layer when it grabs.
     layer.effect: MultiEffect {
         maskEnabled: true
@@ -127,18 +127,25 @@ Item {
         }
     }
 
+    TextMetrics {
+        id: metrics
+
+        font: label.font
+        text: label.text
+    }
+
     StyledText {
         id: label
 
         anchors.verticalCenter: parent.verticalCenter
         wrapMode: Text.NoWrap
-        width: root.needsScrolling ? implicitWidth : Math.min(implicitWidth, root.width)
-        elide: SettingsData.scrollTitleEnabled ? Text.ElideNone : Text.ElideRight
+        width: root.scrollActive ? root.implicitTextWidth : Math.min(root.implicitTextWidth, root.width)
+        elide: root.scrollActive ? Text.ElideNone : Text.ElideRight
         // Whole-pixel x plus NativeRendering's glyph snapping quantises the offset twice, which
         // turns even motion into a 1px/2px stutter. Both go while the text is actually scrolling.
-        renderType: root.needsScrolling ? Text.QtRendering : resolvedRenderType
+        renderType: root.scrollActive ? Text.QtRendering : resolvedRenderType
         x: {
-            if (root.needsScrolling) {
+            if (root.scrollActive) {
                 const offset = Math.min(root.scrollOffset, root.maxScrollOffset);
                 return (root.rightToLeft ? root.width - width + offset : -offset) + root.textShift;
             }
@@ -164,7 +171,7 @@ Item {
     Loader {
         anchors.verticalCenter: parent.verticalCenter
         x: label.x + (root.rightToLeft ? -1 : 1) * root.maxScrollOffset
-        active: root.loop && root.needsScrolling
+        active: root.loop && root.scrollActive
 
         sourceComponent: StyledText {
             text: label.text
