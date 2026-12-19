@@ -55,7 +55,8 @@ BasePill {
         readonly property real slimBase: root.widgetThickness * (isActive ? root.activeSlimRatio : root.slimRatio)
         readonly property real labelScale: labeled ? Math.min(root.widgetThickness / slimBase, Math.max(root.expressiveStyle ? 1 : BarMetrics.indicatorLabelScale, Math.max(root.labelSize, BarMetrics.indicatorLabelMin) / BarMetrics.indicatorLabelRatio / slimBase)) : 1
         readonly property real crossBase: root.opt("showWorkspaceApps") ? Math.max(root.widgetThickness * root.compactRatio, root.appIconSize + Theme.spacingXS * 2) : slimBase * labelScale
-        readonly property real primaryBase: root.dotsStyle ? crossBase : labelScale * (isActive ? Math.max(root.widgetThickness * root.activeRatio, root.appIconSize * root.activeIconRatio) : Math.max(root.widgetThickness * root.compactRatio, root.appIconSize * root.iconRatio))
+        // keep non-line pills at least as long as they are tall so empty pills with showWorkspaceApps don't squish horizontally
+        readonly property real primaryBase: root.dotsStyle ? crossBase : Math.max(root.linesStyle ? 0 : crossBase, labelScale * (isActive ? Math.max(root.widgetThickness * root.activeRatio, root.appIconSize * root.activeIconRatio) : Math.max(root.widgetThickness * root.compactRatio, root.appIconSize * root.iconRatio)))
         readonly property real baseWidth: root.isVertical ? (root.linesStyle ? lineThickness : crossBase) : primaryBase
         readonly property real baseHeight: root.isVertical ? primaryBase : (root.linesStyle ? lineThickness : crossBase)
         // the shape's margins stay whole pixels so it shares a center with its label
