@@ -1545,52 +1545,6 @@ Item {
                     }
                 }
 
-                MouseArea {
-                    id: leadingAreaClick
-
-                    readonly property real islandStart: barWindow.isVertical ? (barWindow.islandHost?.currentVisualY ?? 0) : (barWindow.islandHost?.currentVisualX ?? 0)
-
-                    x: barWindow.isVertical ? barUnitInset.x : 0
-                    y: barWindow.isVertical ? 0 : barUnitInset.y
-                    width: barWindow.isVertical ? barUnitInset.width : Math.max(0, islandStart)
-                    height: barWindow.isVertical ? Math.max(0, islandStart) : barUnitInset.height
-                    z: -0.5
-                    acceptedButtons: Qt.RightButton
-                    propagateComposedEvents: true
-                    enabled: barWindow.isIsland && !!barWindow.islandHost && !barWindow.islandHost.inputSuspended && !barWindow.islandHost.satelliteSurfacesOpen
-                    onClicked: Quickshell.execDetached(["dms", "ipc", "call", "osk", "movie"])
-                    onWheel: wheel => {
-                        wheel.accepted = false;
-                    }
-                }
-
-                MouseArea {
-                    id: trailingAreaClick
-
-                    readonly property real islandEnd: (barWindow.isVertical ? (barWindow.islandHost?.currentVisualY ?? 0) : (barWindow.islandHost?.currentVisualX ?? 0)) + (barWindow.isVertical ? (barWindow.islandHost?.currentVisualHeight ?? 0) : (barWindow.islandHost?.currentVisualWidth ?? 0))
-
-                    x: barWindow.isVertical ? barUnitInset.x : islandEnd
-                    y: barWindow.isVertical ? islandEnd : barUnitInset.y
-                    width: barWindow.isVertical ? barUnitInset.width : Math.max(0, topBarContainer.width - islandEnd)
-                    height: barWindow.isVertical ? Math.max(0, topBarContainer.height - islandEnd) : barUnitInset.height
-                    z: -0.5
-                    acceptedButtons: Qt.RightButton | Qt.MiddleButton | Qt.BackButton | Qt.ForwardButton
-                    propagateComposedEvents: true
-                    enabled: barWindow.isIsland && !!barWindow.islandHost && !barWindow.islandHost.inputSuspended && !barWindow.islandHost.satelliteSurfacesOpen
-                    onClicked: mouse => {
-                        if (mouse.button === Qt.MiddleButton) {
-                            MprisController.playPause();
-                        } else if (mouse.button === Qt.BackButton) {
-                            MprisController.previous();
-                        } else {
-                            MprisController.next();
-                        }
-                    }
-                    onWheel: wheel => {
-                        wheel.accepted = false;
-                    }
-                }
-
                 Item {
                     id: barUnitInset
                     property real spacingPx: Theme.px(barWindow.renderedSpacing, barWindow._dpr)
@@ -1667,8 +1621,30 @@ Item {
                         id: emptyBarClickArea
                         anchors.fill: parent
                         z: -2
-                        acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
+                        acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton | Qt.BackButton | Qt.ForwardButton
                         onClicked: mouse => {
+                            if (barWindow.isIsland && !!barWindow.islandHost && !barWindow.islandHost.inputSuspended && !barWindow.islandHost.satelliteSurfacesOpen) {
+                                const along = barWindow.isVertical ? (barUnitInset.y + mouse.y) : (barUnitInset.x + mouse.x);
+                                const side = barWindow.islandSideAt(along);
+                                if (side === "brightness" && mouse.button === Qt.RightButton) {
+                                    Quickshell.execDetached(["dms", "ipc", "call", "osk", "movie"]);
+                                    return;
+                                }
+                                if (side === "volume") {
+                                    if (mouse.button === Qt.MiddleButton) {
+                                        MprisController.playPause();
+                                        return;
+                                    }
+                                    if (mouse.button === Qt.BackButton) {
+                                        MprisController.previous();
+                                        return;
+                                    }
+                                    if (mouse.button === Qt.ForwardButton || mouse.button === Qt.RightButton) {
+                                        MprisController.next();
+                                        return;
+                                    }
+                                }
+                            }
                             if (barWindow.handleEmptyBarClick(mouse.button, emptyBarClickArea, mouse.x, mouse.y))
                                 return;
                             PopoutManager.dismissAllForScreen(barWindow.screen?.name);
