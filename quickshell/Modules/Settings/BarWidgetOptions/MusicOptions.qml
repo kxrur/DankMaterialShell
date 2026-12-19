@@ -165,6 +165,16 @@ Column {
             onSliderValueChanged: value => root.page.set("mediaTitleMaxWidth", value)
         }
 
+        SettingsToggleRow {
+            visible: !root.controls
+            settingKey: "barWidgetMusicDetachedIsland"
+            tags: ["media", "music", "island", "separate", "detached", "pill", "clock"]
+            text: I18n.tr("Separate island", "media widget settings")
+            description: I18n.tr("Shows as its own pill to the left of the center island so the clock stays centered", "media widget separate island description")
+            checked: root.page.value("mediaDetachedIsland")
+            onToggled: checked => root.page.set("mediaDetachedIsland", checked)
+        }
+
         SettingsDropdownRow {
             visible: root.controls
             resetStore: root.page

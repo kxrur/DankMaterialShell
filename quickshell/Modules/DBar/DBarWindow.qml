@@ -144,6 +144,10 @@ PanelWindow {
             item: barWindow.sectionMasked && body.barRevealed ? body._rightSection : null
         }
 
+        Region {
+            item: barWindow.sectionMasked && body.barRevealed && body.detachedMusicPillItem?.visible ? body.detachedMusicPillItem : null
+        }
+
         // Kept as a 1px edge strip while revealed under auto-hide so a pointer resting on the screen edge
         // stays inside the window; otherwise reveal/hide would toggle the mask and flicker.
         Region {

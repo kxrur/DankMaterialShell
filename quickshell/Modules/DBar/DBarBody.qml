@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Wayland
 import qs.Common
 import qs.Modules.DIsland
+import qs.Modules.SurfaceWidgets
 import qs.Services
 import qs.Widgets
 import "../../Common/NotchGeometry.js" as NotchGeometry
@@ -29,6 +30,18 @@ Item {
     readonly property bool fullscreenAutoHide: !barWindow.isIsland && !usesFrameBarChrome && (barConfig?.hideOnFullscreen ?? false) && hostWindow?.dBarLayer === WlrLayer.Overlay && CompositorService.isNiri && !CompositorService.overviewActiveOnScreen(screenName) && CompositorService.visibleNiriFullscreenToplevelOnScreen(screen)
 
     readonly property bool isIsland: barConfig?.island === true
+    readonly property var detachedMusicEntry: {
+        if (!isIsland)
+            return null;
+        const entries = SettingsData.islandWidgetEntries(barConfig);
+        for (let i = 0; i < entries.length; i++) {
+            const entry = entries[i];
+            if (entry.enabled && entry.id === "music" && SettingsData.widgetOption("music", entry, "mediaDetachedIsland"))
+                return entry;
+        }
+        return null;
+    }
+    readonly property Item detachedMusicPillItem: detachedMusicLoader.item
     // Resolver-owned so the body, the frame and the dismiss window agree during the frame latch.
     readonly property var layoutInstance: ShellLayout.forConfig(screen, _barId)
     readonly property bool hostsIsland: isIsland || (layoutInstance?.hostsIsland ?? false)
@@ -1668,6 +1681,37 @@ Item {
                         reservedEnd: barWindow.islandReservesStrip ? barWindow.islandReachEnd + barWindow.islandStripClearance - barWindow.contentAlongStart : NaN
                         notchStart: barWindow.notchGapStart
                         notchEnd: barWindow.notchGapEnd
+                    }
+
+                    Loader {
+                        id: detachedMusicLoader
+                        active: !!barWindow.detachedMusicEntry && !!barWindow.islandHost && !barWindow.isVertical
+                        anchors.verticalCenter: parent.verticalCenter
+                        anchors.verticalCenterOffset: barWindow.islandSatelliteCrossShift
+
+                        readonly property real islandLeftEdge: (barWindow.islandHost?.currentVisualX ?? 0) - barUnitInset.x
+                        readonly property real leftSectionEnd: topBarContent.x + (barWindow._leftSection ? barWindow._leftSection.x + barWindow._leftSection.width : 0)
+                        x: Math.max(leftSectionEnd + Theme.spacingS, islandLeftEdge - barWindow.islandSatelliteGap - width)
+                        onXChanged: barWindow.refreshBlurRegion()
+                        onYChanged: barWindow.refreshBlurRegion()
+                        onWidthChanged: barWindow.refreshBlurRegion()
+
+                        sourceComponent: MediaActivity {
+                            axis: barWindow.axis
+                            barConfig: barWindow.barConfig
+                            parentScreen: barWindow.screen
+                            barThickness: topBarContent.surfaceContext.thickness
+                            widgetThickness: topBarContent.surfaceContext.widgetThickness
+                            barSpacing: barWindow.renderedSpacing
+                            blurBarWindow: barWindow
+                            surfaceContext: topBarContent.surfaceContext
+                            widgetData: barWindow.detachedMusicEntry
+                            surfaceLive: barWindow.contentRevealed && visible
+                            visible: barWindow.contentRevealed && playerAvailable && !barWindow.islandSheetOut && !(barWindow.islandHost?.expanded ?? false)
+                            onVisibleChanged: barWindow.refreshBlurRegion()
+                            onWidthChanged: barWindow.refreshBlurRegion()
+                            onClicked: barWindow.islandHost?.islandController.requestActivity("media", true, true)
+                        }
                     }
 
                     // Passive: tracks cursor without intercepting clicks or scroll

@@ -188,6 +188,7 @@ var DEFAULTS = {
         mediaTitleMode: "always",
         mediaTitleDuration: 2400,
         mediaTitleMaxWidth: 0,
+        mediaDetachedIsland: false,
         audioScrollMode: "nothing"
     },
     focusedWindow: {

@@ -667,7 +667,7 @@ QtObject {
         return Math.ceil(Math.max(root.compactFaceThickness, destinationContentLength(activityId) + root.destinationCompactEndPad * 2));
     }
 
-    readonly property var homeEntries: SettingsData.islandWidgetEntries(root.barConfig).filter(entry => entry.enabled)
+    readonly property var homeEntries: SettingsData.islandWidgetEntries(root.barConfig).filter(entry => entry.enabled && !(entry.id === "music" && SettingsData.widgetOption("music", entry, "mediaDetachedIsland")))
 
     function homeGroups(side) {
         const clock = root.homeEntries.findIndex(entry => entry.id === "clock");
