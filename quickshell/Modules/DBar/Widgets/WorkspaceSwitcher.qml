@@ -1124,8 +1124,6 @@ BasePill {
                             return;
 
                         if (mouse.button === Qt.LeftButton) {
-                            if (delegateRoot.focusWindowAt(mouse.x, mouse.y))
-                                return;
                             root.switchToWorkspaceByModelData(modelData);
                         } else if (mouse.button === Qt.RightButton) {
                             CompositorService.workspaceSecondaryAction(record, root.effectiveScreenName);
