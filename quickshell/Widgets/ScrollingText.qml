@@ -26,7 +26,9 @@ Item {
     property real loopGap: Theme.spacingXL * 2
     property int horizontalAlignment: Text.AlignLeft
     readonly property alias contentWidth: label.contentWidth
-    readonly property real implicitTextWidth: Math.ceil(metrics.width)
+    // Text.implicitWidth stays the natural (unelided) width even when width/elide are set.
+    // TextMetrics measured a pixel or two narrower than native rendering, which elided short titles.
+    readonly property real implicitTextWidth: Math.ceil(label.implicitWidth)
     readonly property alias implicitTextHeight: label.implicitHeight
     readonly property bool needsScrolling: implicitTextWidth > width && SettingsData.scrollTitleEnabled
     readonly property bool rightToLeft: label.effectiveHorizontalAlignment === Text.AlignRight
@@ -125,13 +127,6 @@ Item {
                 }
             }
         }
-    }
-
-    TextMetrics {
-        id: metrics
-
-        font: label.font
-        text: label.text
     }
 
     StyledText {
