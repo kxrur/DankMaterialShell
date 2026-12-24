@@ -943,8 +943,7 @@ hl.layer_rule({
         // -1 leaves existing follow_mouse modes untouched until the user operates the toggle.
         if (s.focusFollowsMouse === 0 || s.focusFollowsMouse === 1)
             add("input:follow_mouse", `follow_mouse = ${s.focusFollowsMouse},`);
-        if (s.mouseAccelSpeed !== 0)
-            add("input:sensitivity", `sensitivity = ${s.mouseAccelSpeed.toFixed(2)},`);
+        add("input:sensitivity", `sensitivity = ${s.mouseAccelSpeed.toFixed(2)},`);
         if (s.mouseAccelProfile !== "default")
             add("input:accel_profile", `accel_profile = ${luaString(s.mouseAccelProfile)},`);
         if (s.mouseNaturalScroll)

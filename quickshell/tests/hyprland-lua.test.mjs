@@ -220,6 +220,10 @@ test("input: turning natural scroll off is written so the template's true cannot
     assert.ok(table(inputLines(input({ touchpadNaturalScroll: false })), "touchpad").includes("natural_scroll = false,"));
 });
 
+test("input: mouse sensitivity at 0 is written so a non-zero hyprland config cannot shadow it", () => {
+    assert.ok(inputLines(input({ mouseAccelSpeed: 0 })).includes("sensitivity = 0.00,"));
+});
+
 test("input: focus follows mouse writes both on and off, leaves unmanaged modes alone, and skips unsupported options", () => {
     const modeLine = mode => inputLines(input({ focusFollowsMouse: mode })).filter(line => line.startsWith("follow_mouse ="));
     assert.deepEqual(modeLine(1), ["follow_mouse = 1,"]);
